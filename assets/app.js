@@ -14,8 +14,9 @@ const bn=n=>lang=="en"?(BN_EN[n]||n):n;
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
 const prog=()=>store.get("gbt2_progress",{});
 function setProg(id,part){const p=prog();p[id]=p[id]||{};p[id][part]=true;store.set("gbt2_progress",p)}
-const isReal=id=>!!(prog()[id]||{}).real;const isSim=id=>!!(prog()[id]||{}).sim;const isDone=id=>isReal(id)||isSim(id);
-const unlocked=i=>i===0||isDone(MODS[i-1].id);
+const isReal=id=>!!(prog()[id]||{}).real;const isSim=id=>!!(prog()[id]||{}).sim;const isDone=id=>isReal(id)||isSim(id)||!!(prog()[id]||{}).try;
+const unlocked=i=>true;/* 2026-11-29: all modules open; progress still saved */
+
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 const P={chat:'<path d="M4 5h16v11H9l-5 4z"/>',bot:'<rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4M9 13v1M15 13v1M9 17h6"/><circle cx="12" cy="3.5" r="1"/>',
@@ -50,7 +51,7 @@ m.innerHTML=`<section class="hero"><div><p class="eyebrow">${u("heroEyebrow")}</
 <section class="promises">${[["coin","p1"],["hand","p2"],["clock","p3"]].map(([i,k])=>`<div class="promise"><div class="ic">${ic(i)}</div><p>${u(k)}</p></div>`).join("")}</section>
 <h2>${u("modsTitle")}</h2><p class="lead">${u("modsLead")}</p>
 <section class="mods">${MODS.map((x,i)=>{const p=prog()[x.id]||{};const done=isDone(x.id),open=x.built&&unlocked(i);
- const st=!x.built?`<span class="status">${ic("clock")} ${u("stSoon")}</span>`:isReal(x.id)?`<span class="status ok">${ic("check")} ${u("stReal")}</span>`:done?`<span class="status sim">${ic("check")} ${u("stSim")}</span><a class="reallink" href="${x.id}.html#real" id="real-${x.id}">${u("doRealLater")} ${ic("arrowR")}</a>`:open?`<span class="status go">${ic("play")} ${u("stNow")}</span>`:`<span class="status">${ic("lock")} ${u("stLocked")}</span>`;
+ const st=!x.built?`<span class="status">${ic("clock")} ${u("stSoon")}</span>`:isReal(x.id)?`<span class="status ok">${ic("check")} ${u("stReal")}</span>`:done?`<span class="status sim">${ic("check")} ${u("stSim")}</span><a class="reallink" href="${x.id}.html#real" id="real-${x.id}">${u("doRealLater")} ${ic("arrowR")}</a>`:`<span class="status go">${ic("play")} ${u("stNow")}</span>`;
  const bar=x.built?`<div class="bar" aria-hidden="true">${["watch","try","real"].map(k=>`<i class="${(k=="real"?p.real||p.sim:p[k])?"on":""}${k=="real"&&p.sim&&!p.real?" half":""}"></i>`).join("")}</div>`:"";
  const inner=`<div class="num">${done?ic("check",'style="width:28px;height:28px"'):i+1}</div><div><h3>${open?`<a class="stretch" href="${x.id}.html">`:""}${u("modWord")} ${i+1} · ${esc(tr(x.t))}${open?"</a>":""}</h3><p>${esc(tr(x.d))}</p>${st}${bar}</div>`;
  return open?`<div class="mod open ${done?"done":""}${i===nextI?" cur":""}" id="card-${x.id}">${inner}</div>`:`<div class="mod locked" id="card-${x.id}" aria-disabled="true">${inner}</div>`}).join("")}</section><a class="card nwhome" href="novedades.html"><span class="ill">${ic("star")}</span><span><b>${u("nwHomeT")}</b><br>${u("nwHomeD")}</span><span class="nwgo">${u("nwSee")} ${ic("arrowR")}</span></a><a class="card nwhome" href="videos.html"><span class="ill">${ic("play")}</span><span><b>${u("vdHomeT")}</b><br>${u("vdHomeD")}</span><span class="nwgo">${u("vdSee")} ${ic("arrowR")}</span></a><div class="row reset-row"><button class="btn-link small muted" id="resetProg">${ic("redo")}<span> ${u("resetProg")}</span></button><span class="fb good" id="resetFb" aria-live="polite"></span></div>`;
@@ -71,13 +72,13 @@ $("dunno").onclick=()=>simpleBox("simple",d.s);}
 const L={i:-1,phase:"idea",run:0,startLen:0};
 let LS,MI;
 function renderLesson(){const id=document.body.dataset.page;MI=MODS.findIndex(x=>x.id==id);LS=LESSONS[id];const mod=MODS[MI];
-if(!unlocked(MI)){$("main").innerHTML=`<a class="crumb" href="index.html">${ic("arrowL")} ${u("home")}</a><div class="card success"><div class="big">${ic("lock")}</div><h1>${u("lockedTitle")}</h1><p class="lead" style="margin:auto">${u("lockedLead")}</p><div class="row" style="justify-content:center"><a class="btn btn-pri" href="${MODS[MI-1].id}.html">${u("goPrev")} ${MI}</a></div></div>`;return}
-$("main").innerHTML=`<a class="crumb" href="index.html">${ic("arrowL")} ${u("home")}</a>
+
+document.documentElement.classList.add("lsn");$("main").innerHTML=`<a class="crumb lcrumb" href="index.html">${ic("arrowL")} ${u("home")}</a>
 <p class="eyebrow">${u("modWord")} ${MI+1} · ${esc(tr(mod.t))}</p>
 
 <div class="prog" id="prog"><div class="prog-t" id="progT"></div><div class="prog-bar"><i id="progBar"></i></div></div>
 <div id="stage"></div>`;
-if(location.hash=="#real"&&L.i<0)L.i=LS.steps.length;go(L.i)}
+if(location.hash=="#real"&&L.i<0)L.i=LS.steps.length;else if(L.i<0){const n=LS.steps.length;if(isDone(id)){L.i=n;L.phase="done";setProgLine();showDone();return}}go(L.i)}
 function setProgLine(){const n=LS.steps.length;let t,f;if(L.i<0){t=u("intro2");f=0}else if(L.i<n){t=`${u("stepWord")} ${L.i+1} ${u("of")} ${n}`;f=(L.i+1)/(n+1)}else{t=u("lastStep");f=n/(n+1)}
 if(L.phase=="done")f=1;$("progT").textContent=t;$("progBar").style.width=(f*100)+"%";updStages()}
 function updStages(){const el=$("stages");if(!el)return;const ph=L.phase,cur=ph=="done"?3:(ph=="real"||ph=="simonly")?2:(ph=="turn"||ph=="ok"||ph=="busy")?1:0;
@@ -181,9 +182,11 @@ function setStatus(cls,icon,html){updStages();updCtx();$("status").className="ls
 function act(html){$("act").innerHTML=html}
 function lockSim(mode){const d=$("dash");d.classList.toggle("done-dim",mode=="dim");d.classList.toggle("locked",!!mode);if(mode)d.setAttribute("aria-hidden","true");else d.removeAttribute("aria-hidden");
  d.querySelectorAll("button,input,textarea").forEach(e=>{e.disabled=mode=="dim";if(mode)e.tabIndex=-1;else e.removeAttribute("tabindex")});if(!mode&&$("mcreate")&&$("mname"))$("mcreate").disabled=!$("mname").value.trim()}
+function hCenter(e){if(!e)return;let p=e.parentElement;while(p&&p!==document.body){const c=getComputedStyle(p).overflowX;if((c=="auto"||c=="scroll")&&p.scrollWidth>p.clientWidth){const pr=p.getBoundingClientRect(),er=e.getBoundingClientRect();p.scrollLeft+=er.left+er.width/2-(pr.left+pr.width/2);return}p=p.parentElement}} const BAR=()=>{const b=document.querySelector(".lcrumb");return b?b.offsetHeight:0};
+function fitTop(xe){const t=document.querySelector("main .eyebrow")||$("prog");if(!t)return;const mx=document.documentElement.scrollHeight-innerHeight;let y=scrollY+t.getBoundingClientRect().top-BAR()-8;const st=LS&&LS.steps&&LS.steps[L.i];let els=xe?[xe]:[];if(!xe&&st&&L.phase=="turn"&&!$("nextov")&&(st.k=="click"||L.pre))els=[$(L.pre?st.pre:st.t)];if(!xe&&st&&st.k=="type"){const ov=$("nextov");if(ov){if(getComputedStyle(ov).position!="fixed")els=[$("gotIt")||$("nextBtn")]}else if(L.phase=="turn"&&st.go&&!L.pre)els=st.go=="send"?[$("send"),$("msg")]:[$(st.go)]}let bot=-1e9,gap=0;els.forEach(e=>{if(e){const r=e.getBoundingClientRect();if(r.height>0){bot=Math.max(bot,r.bottom);if(e.classList.contains("botbtn"))gap=24}}});if(bot>-1e9){const d=y-scrollY;if(bot-d+gap>innerHeight)y=scrollY+bot+24-innerHeight}y=Math.max(0,Math.min(mx,y));if(Math.abs(y-scrollY)>1){window.scrollTo({top:y,behavior:SMOOTH()});return true}return false}
 const ovH=()=>{const o=$("nextov");if(!o||!matchMedia("(max-width:820px)").matches)return 0;return o.getBoundingClientRect().bottom+12};
 function watchOv(){const o=$("nextov");if(!o||o._ro)return;let h=o.offsetHeight;document.body.style.setProperty("--nextov-h",h+"px");if(window.ResizeObserver){o._ro=new ResizeObserver(()=>{if(!o.isConnected){o._ro.disconnect();return}const n=o.offsetHeight;if(n===h)return;h=n;document.body.style.setProperty("--nextov-h",h+"px");fitDash()});o._ro.observe(o)}}
-function fitDash(){watchOv();const d=$("dash").getBoundingClientRect(),top=ovH();if(top){const c=($("ctx")||$("dash")).getBoundingClientRect();window.scrollTo({top:Math.max(0,scrollY+Math.min(c.top,d.top)-top),behavior:SMOOTH()});return}if(d.top<0||d.bottom>innerHeight)window.scrollTo({top:scrollY+d.top-Math.max(8,(innerHeight-d.height)/2),behavior:SMOOTH()})}
+function fitDash(){watchOv();fitTop()}
 const glowBtn=(id,inner)=>`<span class="nextwrap"><button class="btn btn-pri hi" id="${id}">${inner}</button><span class="nextlabel" aria-hidden="true">${ic("arrowL")}${u("tapHere")}</span></span>`;
 const hideSD=()=>{$("nextov")&&$("nextov").remove();const d=$("stepdone");if(d){d.classList.add("hidden");d.innerHTML=""}$("cursor").style.display="none";document.querySelectorAll(".lasttap").forEach(e=>e.classList.remove("lasttap"))};
 function arrive(){L.run++;hideSD();L.phase="arrive";rebuild(L.i);fields().forEach(x=>$(x).readOnly=true);$("typecard")&&$("typecard").classList.add("hidden");lockSim("dim");
@@ -191,13 +194,14 @@ function arrive(){L.run++;hideSD();L.phase="arrive";rebuild(L.i);fields().forEac
 let capAt=0;
 async function caption(txt,r){const wait=3000*SPD()-(Date.now()-capAt);if(capAt&&wait>0)await sleep(wait/SPD(),r);setStatus("watching","play",esc(txt));capAt=Date.now()}
 async function holdCaption(r){const wait=3000*SPD()-(Date.now()-capAt);if(wait>0)await sleep(wait/SPD(),r)}
-async function moveTo(id,r){if($(id).classList.contains("botbtn"))$(id).scrollIntoView({inline:"center",block:"nearest"});const c=$("cursor"),d=$("dash").getBoundingClientRect(),b=$(id).getBoundingClientRect();c.style.display="block";c.style.left=(b.left-d.left+Math.min(b.width/2,60))+"px";c.style.top=(b.top-d.top+b.height/2)+"px";await sleep(RM?300:1500,r)}
+async function moveTo(id,r){if($(id).classList.contains("botbtn")){hCenter($(id));if(fitTop($(id)))await sleep(RM?0:450,r)}const c=$("cursor"),d=$("dash").getBoundingClientRect(),b=$(id).getBoundingClientRect();c.style.display="block";c.style.left=(b.left-d.left+Math.min(b.width/2,60))+"px";c.style.top=(b.top-d.top+b.height/2)+"px";await sleep(RM?300:1500,r)}
+function reBot(id){const e=$(id);if(e&&e.classList.contains("botbtn")){hCenter(e);fitTop(e)}}
 async function clickAnim(id,r){await moveTo(id,r);await sleep(1000,r);$("cursor").classList.add("click");await sleep(350,r);$("cursor").classList.remove("click")}
 async function show(){L.run++;const r=L.run,s=LS.steps[L.i];L.phase="show";hideSD();capAt=0;$("fb").textContent="";$("typecard")&&$("typecard").classList.add("hidden");
- rebuild(L.i);fields().forEach(x=>$(x).readOnly=true);lockSim("lock");act("");$("dash").scrollIntoView({block:"nearest",behavior:SMOOTH()});
+ rebuild(L.i);fields().forEach(x=>$(x).readOnly=true);lockSim("lock");act("");fitTop();
  try{await new Promise((res,rej)=>setTimeout(()=>r===L.run?res():rej("x"),RM?0:900))}catch(e){return}
- try{if(s.k=="click"){if(s.pre){await caption(u("capMove").replace("{x}",nm(s.pre)),r);$(s.pre).classList.add("hi");await clickAnim(s.pre,r);await caption(u("capTap").replace("{x}",nm(s.pre)),r);clearHi();FX[s.preFx](s)}await caption(u("capMove").replace("{x}",nm(s.t)),r);$(s.t).classList.add("hi");await clickAnim(s.t,r);await caption(u("capTap").replace("{x}",nm(s.t)),r);applyFx(s,true);if(s.fx=="say")await caption(u("capReply"),r)}
-  else{if(s.pre){await caption(u("capMove").replace("{x}",nm(s.pre)),r);$(s.pre).classList.add("hi");await clickAnim(s.pre,r);await caption(u("capTap").replace("{x}",nm(s.pre)),r);clearHi();FX[s.preFx](s)}
+ try{if(s.k=="click"){if(s.pre){await caption(u("capMove").replace("{x}",nm(s.pre)),r);$(s.pre).classList.add("hi");await clickAnim(s.pre,r);await caption(u("capTap").replace("{x}",nm(s.pre)),r);clearHi();FX[s.preFx](s);reBot(s.pre)}await caption(u("capMove").replace("{x}",nm(s.t)),r);$(s.t).classList.add("hi");await clickAnim(s.t,r);await caption(u("capTap").replace("{x}",nm(s.t)),r);applyFx(s,true);reBot(s.t);if(s.fx=="say")await caption(u("capReply"),r)}
+  else{if(s.pre){await caption(u("capMove").replace("{x}",nm(s.pre)),r);$(s.pre).classList.add("hi");await clickAnim(s.pre,r);await caption(u("capTap").replace("{x}",nm(s.pre)),r);clearHi();FX[s.preFx](s);reBot(s.pre)}
    for(const f of s.f){const el=$(f.t),txt=tr(f.v);await caption(u("capType").replace("{x}",nm(f.t)),r);el.classList.add("hi");await moveTo(f.t,r);
     if(RM){el.value=txt;el.dispatchEvent(new Event("input"))}else for(let k=0;k<txt.length;k++){el.value=txt.slice(0,k+1);el.dispatchEvent(new Event("input"));el.scrollTop=1e6;await sleep(40,r)}el.classList.remove("hi")}
    await caption(u("capThen").replace("{x}",nm(s.go)),r);$(s.go).classList.add("hi");await clickAnim(s.go,r);
@@ -215,13 +219,11 @@ function turn(){L.run++;hideSD();L.phase="turn";const s=LS.steps[L.i];rebuild(L.
  setStatus("turn","hand",`<b>${u("yourTurn")}:</b> ${msg}`);act(`<button class="btn-link small" id="again">${ic("redo")} ${u("seeAgain")}</button>`);$("again").onclick=show;
  updGlow();if(s.k=="type"){s.f.forEach(f=>$(f.t).oninput=()=>{clearTimeout(L.gt);L.gt=setTimeout(updGlow,650)})}
  fit();const first=document.querySelector(".hi");if(s.k=="type"&&first)first.focus({preventScroll:true})}
-function fit(){const top=$("typecard")||$("status").closest(".card");const h=innerHeight;
- const t0=top.getBoundingClientRect().top+scrollY,db=$("dash").getBoundingClientRect().bottom+scrollY;
- window.scrollTo({top:db-t0<=h-16?Math.max(0,Math.min(t0-8,db-h+16)):db-h+16,behavior:SMOOTH()})}
+function fit(){fitTop()}
 function updGlow(){if(L.phase!="turn")return;const s=LS.steps[L.i];clearHi();
- if(s.k=="click"||L.pre){const t=L.pre?s.pre:s.t;$(t).classList.add("hi");if($(t).classList.contains("botbtn"))$(t).scrollIntoView({inline:"center",block:"nearest"});return tapBanner(t,u("tapHere"))}
+ if(s.k=="click"||L.pre){const t=L.pre?s.pre:s.t;$(t).classList.add("hi");if($(t).classList.contains("botbtn")){hCenter($(t));fitTop()}return tapBanner(t,u("tapHere"))}
  const empty=s.f.filter(f=>!$(f.t).value.trim());if(empty.length){empty.forEach(f=>$(f.t).classList.add("hi"));tapBanner(empty[0].t,u("typeHere"))}
- else{$("fb").textContent="";$(s.go).classList.add("hi");tapBanner(s.go,s.go=="send"?u("tapSend"):u("tapCreate"));const b=$(s.go).getBoundingClientRect();if(b.bottom>innerHeight)$(s.go).scrollIntoView({block:"nearest"})}}
+ else{$("fb").textContent="";$(s.go).classList.add("hi");tapBanner(s.go,s.go=="send"?u("tapSend"):u("tapCreate"));const b=$(s.go).getBoundingClientRect();if(b.bottom>innerHeight)fitTop()}}
 function fb(t,ok){$("fb").className="fb "+(ok?"good":"bad");$("fb").textContent=t}
 function fillEx(){if(L.phase!="turn")return;const s=LS.steps[L.i];s.f.forEach(f=>{$(f.t).value=tr(f.v);$(f.t).dispatchEvent(new Event("input"))});clearTimeout(L.gt);updGlow();$(s.go).focus({preventScroll:true})}
 const SMOOTH=()=>RM?"auto":"smooth";
@@ -275,18 +277,19 @@ function renderSimOnly(){const id=MODS[MI].id;L.phase="simonly";$("stage").inner
 <div class="row"><button class="btn btn-pri" id="markSim">${ic("check")} ${u("markSim")}</button><button class="btn-link" id="backReal">${ic("arrowL")} ${u("backReal")}</button></div>${helpLink()}</div>`;
  bindHelp(u("simSimple"));$("learned").value=localStorage.getItem("gbt2_learned_"+id)||"";$("backReal").onclick=()=>{L.phase="real";renderReal()};
  $("markSim").onclick=()=>{localStorage.setItem("gbt2_learned_"+id,$("learned").value);setProg(id,"sim");L.phase="done";setProgLine();showDone()};$("main").scrollIntoView({block:"start"})}
-function showDone(){const nx=MODS[MI+1],built=nx&&nx.built;updStages();if(!nx)return courseDone();
+function showDone(){const nx=MODS[MI+1],built=nx&&nx.built;updStages();if(!nx&&MODS.every(x=>!x.built||isDone(x.id)))return courseDone();
  const conf=[[8,18,"#FFC766",20,0],[18,62,"#DDE8F6",-10,.2],[28,12,"#BFDCCB",40,.4],[72,14,"#F8E4DC",10,.1],[84,58,"#FFC766",-30,.3],[92,24,"#DDE8F6",15,.5],[12,82,"#F8E4DC",30,.6],[88,84,"#BFDCCB",-20,.2]].map(([l,t,c,r,d])=>`<i style="left:${l}%;top:${t}%;background:${c};transform:rotate(${r}deg);animation-delay:${d}s"></i>`).join("");
  const recap=LS.steps.slice(0,3).map(x=>`<li>${ic("check")}<span>${esc(tr(x.cap))}</span></li>`).join("");
  $("stage").innerHTML=`<div class="card success celebrate" id="success"><div class="confetti" aria-hidden="true">${conf}</div>
 <div class="cheer" aria-hidden="true">${avSVG(bn("Resumen claro"),"react","happy")}${avSVG("","react big","happy")}${avSVG(bn("Cita"),"react","wink")}</div>
-<p class="badge">${ic("check")} ${u("modWord")} ${MI+1} ${u("finished")}</p><h1>${u("complete")}</h1><p class="lead" style="margin:0 auto 10px">${isReal(MODS[MI].id)?u("saved"):u("savedSim")} ${built?u("completeLead"):u("completeLast")}</p>
+<p class="badge">${ic("check")} ${u("modWord")} ${MI+1} · ${u("stDone")}</p><h1>${u("complete")}</h1><p class="lead" style="margin:0 auto 10px">${isReal(MODS[MI].id)?u("saved"):u("savedSim")} ${built?u("completeLead"):u("completeLast")}</p>
 <ul class="recap">${recap}</ul>
-<div class="row" style="justify-content:center">${built?`<a class="btn btn-pri hi" href="${nx.id}.html">${u("goNext")} ${MI+2} ${ic("arrowR")}</a>`:`<a class="btn btn-pri" href="index.html">${ic("home")} ${u("goHome")}</a>`}</div><a class="btn-link" href="index.html">${u("goHome")}</a></div>`;$("main").scrollIntoView({block:"start"})}
+<div class="row" style="justify-content:center">${built?`<a class="btn btn-pri hi" href="${nx.id}.html">${u("goNext")} ${MI+2} ${ic("arrowR")}</a>`:`<a class="btn btn-pri" href="index.html">${ic("home")} ${u("goHome")}</a>`}</div><div class="row" style="justify-content:center"><button class="btn-link revbtn" id="revStart">${ic("redo")} ${u("revFromStart")}</button><a class="btn-link" href="index.html">${u("goHome")}</a></div></div>`;bindRev();$("main").scrollIntoView({block:"start"})}
+function bindRev(){const b=$("revStart");if(b)b.onclick=()=>{go(-1);$("main").scrollIntoView({block:"start",behavior:SMOOTH()})}}
 
 function courseDone(){$("stage").innerHTML=`<div class="card success final" id="success"><div class="big">${ic("star")}</div><h1>${u("courseDone")}</h1><p class="lead" style="margin:0 auto 14px">${u("courseLead")}</p>
-<ul class="crit"><li>${ic("check")}<span>${u("crit1")}</span></li><li>${ic("check")}<span>${u("crit2")}</span></li></ul><p class="count" id="courseCount"><b>${u("cntReal")}: ${MODS.filter(x=>isReal(x.id)).length} / ${MODS.length}</b> · ${u("cntSim")}: ${MODS.filter(x=>isSim(x.id)&&!isReal(x.id)).length} / ${MODS.length}</p>${MODS.some(x=>isSim(x.id)&&!isReal(x.id))?`<p class="note2">${u("courseLater")}</p>`:""}<p>${u("courseEnd")}</p>
-<div class="row" style="justify-content:center"><a class="btn btn-pri" href="index.html">${ic("home")} ${u("goHome")}</a></div></div>`;$("main").scrollIntoView({block:"start"})}
+<ul class="crit"><li>${ic("check")}<span>${u("crit1")}</span></li><li>${ic("check")}<span>${u("crit2")}</span></li></ul><p class="count" id="courseCount"><b>${u("cntReal")}: ${MODS.filter(x=>isReal(x.id)).length} / ${MODS.length}</b> · ${u("cntSim")}: ${MODS.filter(x=>isDone(x.id)&&!isReal(x.id)).length} / ${MODS.length}</p>${MODS.some(x=>isDone(x.id)&&!isReal(x.id))?`<p class="note2">${u("courseLater")}</p>`:""}<p>${u("courseEnd")}</p>
+<div class="row" style="justify-content:center"><a class="btn btn-pri" href="index.html">${ic("home")} ${u("goHome")}</a></div><div class="row" style="justify-content:center"><button class="btn-link revbtn" id="revStart">${ic("redo")} ${u("revFromStart")}</button></div></div>`;bindRev();$("main").scrollIntoView({block:"start"})}
 function renderPrivacy(){$("main").innerHTML=`<a class="crumb" href="index.html">${ic("arrowL")} ${u("home")}</a><div class="card"><div class="introcard"><div class="ill">${ic("shield")}</div><div><h1>${u("privTitle")}</h1><ul class="plain">${u("privItems").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p>${u("disclaimer")}</p></div></div></div>`}
 function render404(){$("main").innerHTML=`<div class="card success"><div class="big">${ic("compass")}</div><h1>${u("nfTitle")}</h1><p class="lead" style="margin:0 auto 10px">${u("nfLead")}</p><div class="row" style="justify-content:center"><a class="btn btn-pri" href="index.html">${ic("home")} ${u("goHome")}</a></div></div>`}
 function render(){header();const pg=document.body.dataset.page;if(pg=="index")renderHome();else if(pg=="intro")renderIntro();else if(pg=="privacidad")renderPrivacy();else if(pg=="404")render404();else if(pg=="novedades")renderNews();else if(pg=="videos")renderVideos();else renderLesson()}

@@ -536,3 +536,8 @@ body:has(.cmodal:not(.hidden)) .consent .cd{display:none}
 .vdsq .vdbox{aspect-ratio:1/1}
 .vdgrid:has(> .vdsq:only-child){grid-template-columns:1fr}
 .vdsq{max-width:440px;width:100%;justify-self:center}
+
+.revbtn{font-size:18px;min-height:48px}
+
+html.lsn{scroll-padding-top:64px}.lcrumb{position:sticky;top:0;z-index:40;display:flex;width:100%;box-sizing:border-box;height:56px;min-height:56px;margin-bottom:10px;padding:0 8px;background:#fff;border-bottom:1px solid var(--line);border-radius:0;font-size:18px}html.lsn .ctx{top:68px}
+@media (max-width:820px){html.lsn .nextov{top:calc(64px + env(safe-area-inset-top))}}
