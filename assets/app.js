@@ -15,7 +15,6 @@ const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch
 const prog=()=>store.get("gbt2_progress",{});
 function setProg(id,part){const p=prog();p[id]=p[id]||{};p[id][part]=true;store.set("gbt2_progress",p)}
 const isReal=id=>!!(prog()[id]||{}).real;const isSim=id=>!!(prog()[id]||{}).sim;const isDone=id=>isReal(id)||isSim(id)||!!(prog()[id]||{}).try;
-const unlocked=i=>true;/* 2026-11-29: all modules open; progress still saved */
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -44,13 +43,13 @@ function simpleBox(id,text){const b=$(id);b.innerHTML=`<strong>${u("simplerTitle
 
 /* HOME */
 function renderHome(){const m=$("main");const intro=localStorage.getItem("gbt2_intro");
-let nextI=MODS.findIndex((x,i)=>x.built&&unlocked(i)&&!isDone(x.id));
+let nextI=MODS.findIndex((x,i)=>x.built&&!isDone(x.id));
 const primary=!intro?`<a class="btn btn-pri" id="startBtn" href="intro.html">${u("start")} ${ic("arrowR")}</a>`:nextI>=0?`<a class="btn btn-pri" id="startBtn" href="${MODS[nextI].id}.html">${u("cont")} ${nextI+1} ${ic("arrowR")}</a>`:"";
 m.innerHTML=`<section class="hero"><div><p class="eyebrow">${u("heroEyebrow")}</p><h1>${u("heroTitle")}</h1><p class="lead">${u("heroLead")}</p>
 <div class="row">${primary}${intro?`<a class="btn-link" href="intro.html">${u("reviewIntro")}</a>`:""}</div></div>${HERO()}</section>
 <section class="promises">${[["coin","p1"],["hand","p2"],["clock","p3"]].map(([i,k])=>`<div class="promise"><div class="ic">${ic(i)}</div><p>${u(k)}</p></div>`).join("")}</section>
 <h2>${u("modsTitle")}</h2><p class="lead">${u("modsLead")}</p>
-<section class="mods">${MODS.map((x,i)=>{const p=prog()[x.id]||{};const done=isDone(x.id),open=x.built&&unlocked(i);
+<section class="mods">${MODS.map((x,i)=>{const p=prog()[x.id]||{};const done=isDone(x.id),open=x.built;
  const st=!x.built?`<span class="status">${ic("clock")} ${u("stSoon")}</span>`:isReal(x.id)?`<span class="status ok">${ic("check")} ${u("stReal")}</span>`:done?`<span class="status sim">${ic("check")} ${u("stSim")}</span><a class="reallink" href="${x.id}.html#real" id="real-${x.id}">${u("doRealLater")} ${ic("arrowR")}</a>`:`<span class="status go">${ic("play")} ${u("stNow")}</span>`;
  const bar=x.built?`<div class="bar" aria-hidden="true">${["watch","try","real"].map(k=>`<i class="${(k=="real"?p.real||p.sim:p[k])?"on":""}${k=="real"&&p.sim&&!p.real?" half":""}"></i>`).join("")}</div>`:"";
  const inner=`<div class="num">${done?ic("check",'style="width:28px;height:28px"'):i+1}</div><div><h3>${open?`<a class="stretch" href="${x.id}.html">`:""}${u("modWord")} ${i+1} · ${esc(tr(x.t))}${open?"</a>":""}</h3><p>${esc(tr(x.d))}</p>${st}${bar}</div>`;
@@ -184,7 +183,6 @@ function lockSim(mode){const d=$("dash");d.classList.toggle("done-dim",mode=="di
  d.querySelectorAll("button,input,textarea").forEach(e=>{e.disabled=mode=="dim";if(mode)e.tabIndex=-1;else e.removeAttribute("tabindex")});if(!mode&&$("mcreate")&&$("mname"))$("mcreate").disabled=!$("mname").value.trim()}
 function hCenter(e){if(!e)return;let p=e.parentElement;while(p&&p!==document.body){const c=getComputedStyle(p).overflowX;if((c=="auto"||c=="scroll")&&p.scrollWidth>p.clientWidth){const pr=p.getBoundingClientRect(),er=e.getBoundingClientRect();p.scrollLeft+=er.left+er.width/2-(pr.left+pr.width/2);return}p=p.parentElement}} const BAR=()=>{const b=document.querySelector(".lcrumb");return b?b.offsetHeight:0};
 function fitTop(xe){const t=document.querySelector("main .eyebrow")||$("prog");if(!t)return;const mx=document.documentElement.scrollHeight-innerHeight;let y=scrollY+t.getBoundingClientRect().top-BAR()-8;const st=LS&&LS.steps&&LS.steps[L.i];let els=xe?[xe]:[];if(!xe&&st&&L.phase=="turn"&&!$("nextov")&&(st.k=="click"||L.pre))els=[$(L.pre?st.pre:st.t)];if(!xe&&st&&st.k=="type"){const ov=$("nextov");if(ov){if(getComputedStyle(ov).position!="fixed")els=[$("gotIt")||$("nextBtn")]}else if(L.phase=="turn"&&st.go&&!L.pre)els=st.go=="send"?[$("send"),$("msg")]:[$(st.go)]}let bot=-1e9,gap=0;els.forEach(e=>{if(e){const r=e.getBoundingClientRect();if(r.height>0){bot=Math.max(bot,r.bottom);if(e.classList.contains("botbtn"))gap=24}}});if(bot>-1e9){const d=y-scrollY;if(bot-d+gap>innerHeight)y=scrollY+bot+24-innerHeight}y=Math.max(0,Math.min(mx,y));if(Math.abs(y-scrollY)>1){window.scrollTo({top:y,behavior:SMOOTH()});return true}return false}
-const ovH=()=>{const o=$("nextov");if(!o||!matchMedia("(max-width:820px)").matches)return 0;return o.getBoundingClientRect().bottom+12};
 function watchOv(){const o=$("nextov");if(!o||o._ro)return;let h=o.offsetHeight;document.body.style.setProperty("--nextov-h",h+"px");if(window.ResizeObserver){o._ro=new ResizeObserver(()=>{if(!o.isConnected){o._ro.disconnect();return}const n=o.offsetHeight;if(n===h)return;h=n;document.body.style.setProperty("--nextov-h",h+"px");fitDash()});o._ro.observe(o)}}
 function fitDash(){watchOv();fitTop()}
 const glowBtn=(id,inner)=>`<span class="nextwrap"><button class="btn btn-pri hi" id="${id}">${inner}</button><span class="nextlabel" aria-hidden="true">${ic("arrowL")}${u("tapHere")}</span></span>`;

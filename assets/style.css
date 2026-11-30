@@ -46,7 +46,7 @@ main:focus{outline:none}
 a.mod:hover{border-color:var(--pri)}
 .mod .num{flex-shrink:0;width:54px;height:54px;border-radius:50%;background:var(--peach);display:grid;place-items:center;font-weight:700;font-size:22px}
 .mod.done .num{background:var(--pri);color:#fff}
-.mod.locked{background:#F7F3EC;box-shadow:none}.mod.locked .num{background:#ECE5DA;color:var(--muted)}
+
 .mod h3{font-size:21px;margin:0 0 4px}.mod p{margin:0;font-size:18px;color:var(--muted)}
 .status{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:600;margin-top:8px;padding:3px 12px;border-radius:999px;background:var(--sand);color:var(--muted)}
 .status svg{width:18px;height:18px}
@@ -307,7 +307,6 @@ a{color:var(--pri)}
 .mod.open:hover{transform:translateY(-2px);box-shadow:var(--e2);border-color:var(--line-2)}
 .mod .num{width:58px;height:58px;font-weight:800;font-size:24px;background-color:var(--try);color:var(--try-ink)}
 .mod.done .num{background-color:var(--real);color:var(--real-ink)}
-.mod.locked{background-color:var(--lock);border-color:transparent}.mod.locked .num{background-color:#E6DCCD;color:var(--ink-2)}
 .mod h3{font-size:22px}.mod p{font-size:19px;color:var(--ink-2)}
 .mod.cur{border:3px solid var(--glow);box-shadow:0 0 0 3px #fff inset,0 0 22px 4px rgba(255,170,50,.35),var(--e2)}
 .status{font-size:17px;color:var(--ink-2);background:var(--bg-2)}.status svg{width:20px;height:20px}
@@ -539,5 +538,7 @@ body:has(.cmodal:not(.hidden)) .consent .cd{display:none}
 
 .revbtn{font-size:18px;min-height:48px}
 
-html.lsn{scroll-padding-top:64px}.lcrumb{position:sticky;top:0;z-index:40;display:flex;width:100%;box-sizing:border-box;height:56px;min-height:56px;margin-bottom:10px;padding:0 8px;background:#fff;border-bottom:1px solid var(--line);border-radius:0;font-size:18px}html.lsn .ctx{top:68px}
+html.lsn{scroll-padding-top:64px}.lcrumb{position:sticky;top:0;z-index:40;display:flex;width:100%;box-sizing:border-box;height:56px;min-height:56px;margin-bottom:10px;padding:0 8px;background:#fff;border-bottom:1px solid var(--line);border-radius:0;font-size:18px}
+.lcrumb:focus-visible{outline:4px solid #B86E00;outline-offset:-4px;border-radius:10px}
+html.lsn .ctx{top:68px}
 @media (max-width:820px){html.lsn .nextov{top:calc(64px + env(safe-area-inset-top))}}
