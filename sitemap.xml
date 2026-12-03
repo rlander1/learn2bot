@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>https://learn2bot.com/</loc></url>
   <url><loc>https://learn2bot.com/intro.html</loc></url>
   <url><loc>https://learn2bot.com/m1.html</loc></url>
@@ -14,4 +14,12 @@
   <url><loc>https://learn2bot.com/novedades.html</loc></url>
   <url><loc>https://learn2bot.com/videos.html</loc></url>
   <url><loc>https://learn2bot.com/privacidad.html</loc></url>
+  <url><loc>https://learn2bot.com/es/guia-citas-medicas-mama/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://learn2bot.com/es/guia-citas-medicas-mama/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://learn2bot.com/en/caregiver-medical-appointments-guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://learn2bot.com/en/caregiver-medical-appointments-guide/"/></url>
+  <url><loc>https://learn2bot.com/en/caregiver-medical-appointments-guide/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://learn2bot.com/es/guia-citas-medicas-mama/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://learn2bot.com/en/caregiver-medical-appointments-guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://learn2bot.com/en/caregiver-medical-appointments-guide/"/></url>
 </urlset>

@@ -1,0 +1,92 @@
+/* ===== Guide pages (static, one language per page). Append to assets/style.css or ship as assets/guide.css loaded AFTER style.css.
+   Everything is scoped under body.guide or a .g- class, so no other page changes. Tokens come from style.css :root. ===== */
+
+/* header: language switch is a pair of LINKS (not buttons) that go to the other-language guide */
+.guide .lang a{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:64px;padding:0 16px;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none}
+.guide .lang a:hover{background:var(--bg-2)}
+.guide .lang a[aria-current]{background:var(--ink);color:#fff}
+.guide .lang a:focus-visible{outline-offset:-4px}
+
+/* layout: reading column, 20 px body inherited from style.css */
+.guide-main{max-width:980px}
+.guide article{display:block}
+.g-sec{margin:56px 0 0}
+.g-sec h2{margin:0 0 .6em}
+.g-hero{margin-top:4px;margin-bottom:0;align-items:start}
+.g-hero h1{font-size:42px;margin:.15em 0 .4em}
+.g-hero .lead{margin:.2em 0 .6em}
+.g-sub{margin:.2em 0 0;font-size:18px;color:var(--ink-2)}
+.g-hero .btn-link{min-height:48px}
+
+/* hero example chat: same pieces as the simulator (.dash .chrome .pane-top .msg .bcard), but static and fully readable */
+.g-figure{margin:0}
+.g-chat{box-shadow:var(--e3)}
+.g-chat .pane-top{font-size:19px;gap:10px}
+.g-chat .msgs{max-height:none;min-height:0;overflow:visible;padding:16px 16px 20px}
+.g-chat .msg{font-size:19px}
+.g-chat .msg.me{max-width:92%}
+.g-chat .mrow .msg{max-width:100%}
+.g-chat .chrome i{display:none}.g-chat .chrome span{margin-left:0;white-space:nowrap}.g-chat .chrome em{white-space:nowrap;font-size:18px}.g-chat .chrome span{font-size:18px}
+.g-botline{margin:0 0 10px;font-size:19px}
+.g-chat .bcard li{font-size:19px;padding:3px 0}
+.g-chat .bc-h b{font-size:18px}
+.g-figure figcaption{font-size:18px;color:var(--ink-2);margin:10px 4px 0}
+
+/* "Before you start": reuse .promises/.promise; text 20 px */
+.g-sec .promise p{font-size:20px}
+
+/* steps: numbered cards, number comes from a CSS counter so a screen reader says "list, 5 items" and does not read it twice */
+.g-steps{list-style:none;margin:0;padding:0;counter-reset:gs}
+.g-step{display:grid;grid-template-columns:56px 1fr;gap:20px;align-items:start;margin-bottom:18px;padding:26px 28px}
+.g-step::before{counter-increment:gs;content:counter(gs);width:56px;height:56px;border-radius:50%;background:var(--peach);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:26px}
+.g-step h3{margin:0 0 .25em;font-size:24px}
+.g-step p{margin:.2em 0 .6em}
+.g-step .nwex{margin-top:10px}
+.g-step .nwexl{font-size:18px}
+.g-step .nwex blockquote{font-size:20px}
+
+/* video: reuses .vdcard/.vdbox/.vdsq from the Videos page (max 440 px, square) */
+.g-videorow{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:28px;align-items:start;margin-top:16px}
+.g-video{margin:0;max-width:none}
+.g-tr{margin:0;padding:24px 26px}
+.g-tr h3{margin:0 0 .5em;font-size:22px}
+.g-tr p{margin:.35em 0;font-size:19px}
+
+/* limits */
+.g-limits{padding:22px 26px;border:1px solid #E9B867;gap:16px}
+.g-limits h2{font-size:26px;margin:0 0 .3em}
+.g-limits ul{margin:0;font-size:20px}
+.g-limits li::marker{color:var(--warn)}
+
+/* closing cards */
+.g-cta,.g-x{margin-bottom:0}
+.g-cta h2,.g-x h2{margin-top:0}
+.g-cta .row{margin:14px 0 6px}
+.g-also{margin:6px 0 0}
+.g-also .btn-link{min-height:48px;font-size:20px}
+.g-xbtn{min-height:56px}
+.g-xbtn svg{width:22px;height:22px}
+
+/* footer links: 44 px tap targets (fixes the ~22 px footer links; safe to apply site-wide) */
+.guide .foot a,.foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+.foot p{margin:.2em 0}
+
+@media (max-width:820px){
+ .guide-main{padding:12px 18px 48px}
+ .g-hero h1{font-size:32px}
+ .g-hero .row{flex-direction:column;align-items:stretch;gap:6px}
+ .g-hero .row .btn{justify-content:center;width:100%}
+ .g-hero .row .btn-link{justify-content:center}
+ .g-sec{margin-top:44px}
+ .g-step{grid-template-columns:1fr;gap:10px;padding:20px}
+ .g-step::before{width:48px;height:48px;font-size:24px}
+ .g-cta .btn,.g-x .btn{width:100%;justify-content:center;text-align:center}
+ .g-videorow{grid-template-columns:1fr}
+ .guide .lang a{min-width:56px;padding:0 12px}
+ #top{flex-wrap:nowrap}
+ .brand{font-size:22px}
+ .g-chat .chrome{flex-wrap:wrap;row-gap:6px}.g-chat .chrome em{margin-left:0}
+}
+
+/* no lone last word on a line (headings, buttons, footer) */
+.guide h1,.guide h2,.guide h3,.guide .btn,.guide .foot p,.guide .g-sub,.guide figcaption{text-wrap:balance}
